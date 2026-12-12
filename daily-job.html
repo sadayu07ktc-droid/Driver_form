@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>งานประจำวัน · SSB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#1B4332;--g2:#2D6A4F;--g3:#52B788;--g4:#D8F3DC;--gold:#C9A227;--bg:#F4F7F5;--card:#fff;--ink:#1b2a22;--ink2:#5a6b5a;--line:#e1e8e3;--red:#B42318;--redbg:#FEECEB;--amb:#8a5a0b;--ambbg:#FEF3D9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;padding-bottom:40px}
+header{background:var(--g1);color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px;font-weight:700}
+header .sub{font-size:13px;opacity:.85;margin-top:2px}
+.wrap{max-width:560px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.ban{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.5}
+.ban.warn{background:var(--ambbg);color:var(--amb)} .ban.err{background:var(--redbg);color:var(--red)} .ban.info{background:var(--g4);color:var(--g1)}
+.job{display:flex;align-items:center;gap:12px;width:100%;padding:16px 14px;margin-bottom:10px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:84px}
+.job:active{transform:scale(.99);background:var(--g4)}
+.job .ic{width:48px;height:48px;border-radius:14px;background:var(--g4);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+.job b{display:block;font-size:18px}
+.job small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.job .rt{margin-left:auto;text-align:right;flex:none}
+.job .rt .p{font-weight:700;color:var(--g1);font-size:17px}
+.job .rt .c{font-size:12px;color:var(--ink2)}
+.big{display:block;width:100%;border:0;border-radius:18px;background:var(--g1);color:#fff;font:700 21px 'Sarabun',sans-serif;padding:20px 12px;min-height:78px;cursor:pointer}
+.big:active{background:var(--g2)} .big[disabled]{opacity:.55}
+.btn{display:block;width:100%;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--g1);font:600 16px 'Sarabun',sans-serif;padding:13px;margin-top:10px;cursor:pointer}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--g1)}
+.btn.red{color:var(--red);border-color:#f3c4c0}
+.cnt{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+.cnt .n{font-size:52px;font-weight:700;color:var(--g1);line-height:1}
+.cnt .m{color:var(--ink2);font-size:16px}
+.lbl{font-size:13px;color:var(--ink2)}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row .t{color:var(--ink2);font-size:13px;margin-left:auto;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--g4);color:var(--g1);white-space:nowrap}
+.pill.w{background:var(--ambbg);color:var(--amb)} .pill.r{background:var(--redbg);color:var(--red)} .pill.g{background:#eef0ef;color:#5f6b63}
+.undo{border:0;background:none;color:var(--red);font:600 13px 'Sarabun',sans-serif;padding:4px 6px;cursor:pointer}
+label.f{display:block;font-size:14px;color:var(--ink2);margin:12px 0 4px}
+input.i,textarea.i{width:100%;font:inherit;font-size:18px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--g1);border-color:var(--g1);color:#fff}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+table.s{width:100%;border-collapse:collapse;font-size:15px}
+table.s td{padding:7px 4px;border-bottom:1px solid var(--line)}
+table.s td.r{text-align:right;white-space:nowrap}
+table.s tr.tot td{font-weight:700;border-bottom:0;color:var(--g1)}
+.ldr{text-align:center;padding:50px 10px;color:var(--ink2)}
+.ring{width:38px;height:38px;border-radius:50%;border:4px solid var(--g4);border-top-color:var(--g1);animation:sp 1s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g1);color:#fff;padding:11px 18px;border-radius:12px;font-size:15px;z-index:50;max-width:92vw;display:none}
+#toast.err{background:var(--red)}
+.hide{display:none!important}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.72);z-index:40;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:16px;color:var(--g1)}
+@media print{header,.noprint,#toast{display:none!important} body{background:#fff} .card{border:0}}
+</style>
+</head>
+<body>
+<header><h1>🔁 งานประจำวัน</h1><div class="sub" id="hsub">กำลังโหลด…</div></header>
+<div class="wrap" id="app"><div class="ldr"><div class="ring"></div>กำลังโหลดงาน…</div></div>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hide">
+<div id="busy" class="hide"><div class="ring"></div><div id="busyT">กำลังส่ง…</div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* หน้านับเที่ยวงานประจำ (คนขับ) · 12 ธ.ค. 2569
+   ตัวตน: ?t=<ลิงก์ส่วนตัว> จากปุ่มในหน้าบันทึกงาน (Driver_form) · DEV: ?asDriver=DV-xxxx + บัตร SSO (ssb_session_v1)
+   Edge: daily-job (me · addTrip · undoTrip · uploadDoc · closeDay · sheet) */
+const EDGE='https://abihhdjcrbvwlkzwvjio.supabase.co/functions/v1/daily-job';
+const qs=new URLSearchParams(location.search);
+const ID=(()=>{ const t=qs.get('t'); if(t) return {t};
+  const as=qs.get('asDriver'); if(as){ try{ const s=JSON.parse(localStorage.getItem('ssb_session_v1')||'null'); if(s&&s.uid) return {userId:s.uid,asDriver:as}; }catch(e){} }
+  return null; })();
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Math.round(+n||0).toLocaleString('th-TH');
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_D=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const thDate=ymd=>{ const d=new Date(ymd+'T00:00:00+07:00'); return TH_D[d.getUTCDay()]+' '+(+ymd.slice(8))+' '+TH_M[+ymd.slice(5,7)-1]+' '+((+ymd.slice(0,4))+543); };
+const hhmm=iso=>{ const d=new Date(Date.parse(iso)+7*3600000); return d.toISOString().slice(11,16); };
+const ST={open:['กำลังวิ่ง','g'],closed:['ปิดวันแล้ว · รอแอดมินตรวจ','w'],approved:['แอดมินตรวจผ่าน',''],rejected:['ไม่ผ่าน · ติดต่อแอดมิน','r']};
+let D=null, SEL=null, VIEW='jobs', SHEET=null, FUEL='ปั๊มโรงงาน';
+try{ SEL=+localStorage.getItem('dj_sel')||null; }catch(e){}
+
+function toast(m,err){ const t=$('toast'); t.textContent=m; t.className=err?'err':''; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',err?4500:2600); }
+function busy(on,txt){ $('busy').classList.toggle('hide',!on); if(txt) $('busyT').textContent=txt; }
+async function api(o,ms){
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),ms||30000);
+  try{ const r=await fetch(EDGE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...ID,...o}),signal:ac.signal}); return await r.json(); }
+  catch(e){ return {ok:false,error:e.name==='AbortError'?'เน็ตช้า ส่งไม่ทัน — ลองใหม่':'ต่อเน็ตไม่ได้ — ลองใหม่'}; }
+  finally{ clearTimeout(tm); }
+}
+
+async function load(){
+  if(!ID){ $('app').innerHTML='<div class="ban err">เปิดหน้านี้จากปุ่ม "🔁 งานประจำ" ในหน้าบันทึกงานของไลน์ SSB</div>'; $('hsub').textContent=''; return; }
+  const j=await api({action:'me'});
+  if(!j.ok){ $('app').innerHTML='<div class="ban err">'+esc(j.error||'โหลดไม่สำเร็จ')+'</div><button class="btn" onclick="load()">ลองใหม่</button>'; $('hsub').textContent=''; return; }
+  D=j;
+  $('hsub').textContent=j.driver.name+' · '+(j.driver.plate||'-')+' · '+thDate(j.today);
+  if(SEL && !j.templates.some(t=>t.id===SEL)) SEL=null;
+  if(j.day && j.day.status!=='open' && VIEW!=='sheet') VIEW='done';
+  else if(VIEW==='done' && (!j.day || j.day.status==='open')) VIEW='jobs';
+  if(j.unclosed) VIEW=VIEW==='close'?'close':'jobs';
+  render();
+}
+const curDay=()=>D&&D.day;
+const tripsOf=tid=>((curDay()&&curDay().trips)||[]).filter(t=>!t.voided&&(tid==null||t.template_id===tid));
+
+function render(){
+  const a=$('app'); let h='';
+  if(D.asBy) h+='<div class="ban '+(D.readOnly?'warn':'info')+'">🛠️ DEV '+esc(D.asBy)+' '+(D.readOnly?'ดูแทนคนขับจริง — ดูอย่างเดียว':'ทดสอบแทนคนขับทดสอบ')+'</div>';
+  if(!D.on) h+='<div class="ban warn">ระบบงานประจำปิดชั่วคราว — ดูได้อย่างเดียว</div>';
+  if(D.unclosed) h+='<div class="ban err">⚠️ ยังไม่ได้ปิดวัน '+esc(thDate(D.unclosed))+' — ปิดวันนั้นก่อน แล้วค่อยเริ่มนับเที่ยววันนี้</div>';
+  if(!D.templates.length){ a.innerHTML=h+'<div class="ban info">ยังไม่มีงานประจำของคุณ — ติดต่อแอดมินไร่</div>'; return; }
+  if(VIEW==='sheet') h+=sheetHTML(SHEET,true);
+  else if(VIEW==='close') h+=closeHTML();
+  else if(VIEW==='done') h+=sheetHTML(curDay(),false);
+  else if(SEL && !D.unclosed) h+=countHTML();
+  else h+=jobsHTML();
+  if(VIEW!=='sheet' && D.recent && D.recent.length) h+=recentHTML();
+  a.innerHTML=h;
+}
+function jobsHTML(){
+  const d=curDay(), live=tripsOf();
+  let h='';
+  if(d && d.status==='open' && !D.unclosed) h+='<div class="card"><div class="lbl">วันนี้วิ่งแล้ว</div><div class="cnt"><span class="n">'+live.length+'</span><span class="m">เที่ยว · '+money(d.sum.amount)+' ฿</span></div></div>';
+  if(D.unclosed){ h+='<button class="big" onclick="go(\'close\')">ปิดวัน '+esc(thDate(D.unclosed))+'</button>'; return h; }
+  h+='<div class="lbl" style="margin:4px 2px 8px">เลือกงานที่กำลังจะวิ่ง</div>';
+  for(const t of D.templates){
+    const n=tripsOf(t.id).length;
+    h+='<button class="job" onclick="pick('+t.id+')"><span class="ic">'+(t.proof==='slip'?'⚖️':t.proof==='doc'?'📝':'🚚')+'</span><span><b>'+esc(t.name)+'</b><small>'+esc([t.pickup,t.dest].filter(Boolean).join(' → ')||t.material||'')+'</small><small>'+esc(t.proofTh)+'</small></span>'
+      +'<span class="rt"><span class="p">'+money(t.rate)+' ฿</span><span class="c">'+(n?'วันนี้ '+n+' เที่ยว':'ต่อเที่ยว')+'</span></span></button>';
+  }
+  if(d && d.status==='open' && live.length) h+='<button class="btn gold" onclick="go(\'close\')">🏁 ปิดวัน (เลขไมล์ + ลิตร)</button>';
+  if(live.length) h+=tripListHTML(null);
+  return h;
+}
+function countHTML(){
+  const t=D.templates.find(x=>x.id===SEL), list=tripsOf(SEL), d=curDay();
+  const ro=D.readOnly||!D.on;
+  let h='<div class="card"><div class="lbl">กำลังวิ่ง</div><div style="font-size:20px;font-weight:700">'+esc(t.name)+'</div>'
+    +'<div class="lbl">'+esc([t.pickup,t.dest].filter(Boolean).join(' → '))+' · '+money(t.rate)+' ฿/เที่ยว</div>'
+    +'<div class="cnt"><span class="n">'+list.length+'</span><span class="m">เที่ยว · '+money(list.length*t.rate)+' ฿</span></div>'
+    +'<button class="big" '+(ro?'disabled':'')+' onclick="plusOne()">'+(t.proof==='slip'?'📷 +1 เที่ยว (ถ่ายใบชั่ง)':'+1 เที่ยว')+'</button>'
+    +(t.proof==='doc'?'<div class="lbl" style="margin-top:8px">งานนี้ใช้เอกสารเซ็นรับ — ถ่ายรูปเอกสารครั้งเดียวตอนปิดวัน</div>':'')
+    +'</div>';
+  h+='<button class="btn" onclick="pick(null)">🔄 เปลี่ยนไปวิ่งงานอื่น</button>';
+  if(d && d.status==='open' && tripsOf().length) h+='<button class="btn gold" onclick="go(\'close\')">🏁 ปิดวัน (เลขไมล์ + ลิตร)</button>';
+  if(tripsOf().length) h+=tripListHTML(null);
+  return h;
+}
+function ocrPill(t){
+  if(t.proof!=='slip') return '';
+  if(t.ocr_status==='ok') return '<span class="pill">ใบ '+esc(t.slip_no||'?')+(t.slip_net_kg!=null?' · '+money(t.slip_net_kg)+' กก.':'')+'</span>';
+  if(t.ocr_status==='pending') return '<span class="pill g">กำลังอ่านใบชั่ง…</span>';
+  return '<span class="pill w">อ่านใบชั่งไม่ได้ · แอดมินตรวจจากรูป</span>';
+}
+function tripListHTML(){
+  const d=curDay(), all=(d.trips||[]).slice().sort((a,b)=>b.seq-a.seq), live=all.filter(t=>!t.voided);
+  const last=live[0], canUndo=d.status==='open'&&!D.readOnly&&last&&Date.now()-Date.parse(last.created_at)<15*60000;
+  let h='<div class="card"><div class="lbl" style="margin-bottom:4px">เที่ยววันนี้ ('+live.length+')</div>';
+  for(const t of all){
+    h+='<div class="row"'+(t.voided?' style="opacity:.45;text-decoration:line-through"':'')+'><span><b>#'+t.seq+'</b> '+esc(t.tpl_name)+'<br>'+ocrPill(t)+(t.photo_url?' <a href="'+esc(t.photo_url)+'" target="_blank" rel="noopener" class="lbl">ดูรูป</a>':'')+'</span>'
+      +'<span class="t">'+hhmm(t.at)+(canUndo&&last.id===t.id?'<br><button class="undo" onclick="undo('+t.id+')">ยกเลิก</button>':'')+'</span></div>';
+  }
+  return h+'</div>';
+}
+function closeHTML(){
+  const d=curDay(); if(!d) return '<div class="ban warn">ยังไม่มีเที่ยว</div>';
+  const s=d.sum, docs=d.doc_photos||[];
+  let h='<div class="card"><div style="font-size:19px;font-weight:700">🏁 ปิดวัน '+esc(thDate(d.work_date))+'</div><div class="lbl">'+s.trips+' เที่ยว · '+money(s.amount)+' ฿</div>';
+  h+='<label class="f">เลขไมล์เริ่มวัน</label>'+(d.odo_start!=null?'<div style="font-size:18px">'+money(d.odo_start)+'</div>':'<input class="i" id="odoS" inputmode="decimal" placeholder="เลขไมล์ตอนเริ่มงานเช้านี้">');
+  h+='<label class="f">เลขไมล์จบวัน *</label><input class="i" id="odoE" inputmode="decimal" placeholder="เช่น '+(d.odo_start!=null?Math.round(+d.odo_start+80):'123456')+'">';
+  h+='<label class="f">ลิตรที่เติมสิ้นวัน * (ไม่ได้เติม ใส่ 0)</label><input class="i" id="fuel" inputmode="decimal" placeholder="ลิตร">';
+  h+='<label class="f">เติมที่</label><div class="chips">'+['ปั๊มโรงงาน','ปั๊มนอก','ไม่ได้เติม'].map(x=>'<button type="button" class="chip'+(FUEL===x?' on':'')+'" onclick="FUEL=\''+x+'\';render()">'+x+'</button>').join('')+'</div>';
+  h+='<label class="f">รูปเอกสารที่หน้างานเซ็นรับ'+(s.needDoc?' * (งานนี้ต้องมี)':' (ถ้ามี)')+'</label>'
+    +'<div class="thumbs">'+docs.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="เอกสาร"></a>').join('')+'</div>'
+    +'<button class="btn" onclick="docPhoto()">📷 ถ่ายรูปเอกสาร'+(docs.length?' เพิ่ม':'')+'</button>';
+  h+='<label class="f">หมายเหตุ</label><textarea class="i" id="note" rows="2" style="font-size:16px"></textarea>';
+  h+='<button class="big" style="margin-top:14px" '+(D.readOnly?'disabled':'')+' onclick="closeDay()">ยืนยันปิดวัน</button>';
+  h+='<button class="btn" onclick="go(\'jobs\')">กลับ</button></div>';
+  return h;
+}
+function sheetHTML(d,back){
+  if(!d) return '';
+  const s=d.sum, st=ST[d.status]||[d.status,'g'];
+  let h='<div class="card"><div style="display:flex;align-items:center;gap:8px"><div style="font-size:19px;font-weight:700">🧾 ใบสรุปงานประจำ</div><span class="pill '+st[1]+'" style="margin-left:auto">'+esc(st[0])+'</span></div>'
+    +'<div class="lbl">'+esc(thDate(d.work_date))+' · '+esc(d.driver_name)+' · '+esc(d.plate||'')+'</div>'
+    +'<table class="s" style="margin-top:10px"><tbody>';
+  for(const g of s.groups) h+='<tr><td>'+esc(g.name)+'<br><span class="lbl">'+g.trips+' เที่ยว × '+money(g.rate)+' ฿'+(g.slips?' · สุทธิรวม '+money(g.netKg)+' กก.':'')+'</span></td><td class="r">'+money(g.amount)+' ฿</td></tr>';
+  h+='<tr class="tot"><td>รวม '+s.trips+' เที่ยว</td><td class="r">'+money(s.amount)+' ฿</td></tr></tbody></table>';
+  h+='<table class="s" style="margin-top:8px"><tbody>'
+    +'<tr><td>เลขไมล์</td><td class="r">'+(d.odo_start!=null?money(d.odo_start):'-')+' → '+(d.odo_end!=null?money(d.odo_end):'-')+(s.km!=null?' ('+money(s.km)+' กม.)':'')+'</td></tr>'
+    +'<tr><td>น้ำมันเติมสิ้นวัน</td><td class="r">'+(d.fuel_l!=null?esc(d.fuel_l)+' ลิตร':'-')+(d.fuel_where?' · '+esc(d.fuel_where):'')+'</td></tr>'
+    +(d.note?'<tr><td>หมายเหตุ</td><td class="r">'+esc(d.note)+'</td></tr>':'')
+    +(d.approve_note?'<tr><td>แอดมิน</td><td class="r">'+esc(d.approve_note)+'</td></tr>':'')
+    +'</tbody></table>';
+  if(s.slipBad) h+='<div class="ban warn" style="margin-top:10px">ใบชั่ง '+s.slipBad+' ใบระบบอ่านไม่ได้ — แอดมินจะตรวจจากรูป</div>';
+  if(s.dupSlip&&s.dupSlip.length) h+='<div class="ban err" style="margin-top:10px">เลขใบชั่งซ้ำ: '+esc(s.dupSlip.join(', '))+'</div>';
+  h+='<div class="lbl" style="margin-top:8px">ค่าเที่ยวนี้ยังไม่รวมในค่าแรงจนกว่าแอดมินตรวจ</div>';
+  h+='</div>';
+  if(d.trips&&d.trips.length){ const keep=D.day; D.day=d; h+=tripListHTML(); D.day=keep; }
+  h+='<div class="noprint">'+(back?'<button class="btn" onclick="go(\'jobs\')">กลับ</button>':'')+'<button class="btn" onclick="window.print()">🖨️ พิมพ์ / บันทึกใบสรุป</button></div>';
+  return h;
+}
+function recentHTML(){
+  let h='<div class="card noprint"><div class="lbl" style="margin-bottom:4px">ย้อนหลัง</div>';
+  for(const r of D.recent){ const st=ST[r.status]||[r.status,'g']; h+='<div class="row" style="cursor:pointer" onclick="openSheet('+r.id+')"><span>'+esc(thDate(r.work_date))+'<br><span class="pill '+st[1]+'">'+esc(st[0])+'</span></span><span class="t">'+r.trips+' เที่ยว<br>'+money(r.amount)+' ฿</span></div>'; }
+  return h+'</div>';
+}
+
+function go(v){ VIEW=v; render(); scrollTo(0,0); }
+function pick(id){ SEL=id; try{ id?localStorage.setItem('dj_sel',id):localStorage.removeItem('dj_sel'); }catch(e){} VIEW='jobs'; render(); scrollTo(0,0); }
+async function openSheet(id){ busy(true,'กำลังเปิดใบสรุป…'); const j=await api({action:'sheet',dayId:id}); busy(false); if(!j.ok) return toast(j.error,1); SHEET=j.day; go('sheet'); }
+
+// 📷 รูป → ย่อ ≤1600px JPEG
+let CAM_CB=null;
+$('cam').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f||!CAM_CB) return; const cb=CAM_CB; CAM_CB=null;
+  try{ cb(await shrink(f)); }catch(err){ toast('อ่านรูปไม่ได้ — ถ่ายใหม่',1); } };
+function shoot(cb){ CAM_CB=cb; $('cam').click(); }
+function shrink(file){ return new Promise((ok,bad)=>{ const u=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const k=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg',.82).split(',')[1]); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); bad(new Error('img')); }; im.src=u; }); }
+
+let SENDING=false;
+function plusOne(){
+  const t=D.templates.find(x=>x.id===SEL); if(!t||SENDING) return;
+  if(t.proof==='slip') shoot(img=>send(t,img)); else send(t,null);
+}
+async function send(t,img){
+  SENDING=true; busy(true,'กำลังบันทึกเที่ยว…');
+  const cid='dj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  let j=await api({action:'addTrip',templateId:t.id,imageBase64:img||undefined,clientId:cid},45000);
+  if(!j.ok && /เน็ต/.test(j.error||'')) j=await api({action:'addTrip',templateId:t.id,imageBase64:img||undefined,clientId:cid},45000);   // ลองซ้ำด้วย clientId เดิม = ไม่นับซ้ำ
+  busy(false); SENDING=false;
+  if(!j.ok) return toast(j.error||'บันทึกไม่สำเร็จ',1);
+  toast('✅ เที่ยวที่ '+j.trips+' บันทึกแล้ว'); if(navigator.vibrate) navigator.vibrate(60);
+  await load();
+}
+async function undo(id){
+  if(!confirm('ยกเลิกเที่ยวล่าสุด?')) return;
+  busy(true,'กำลังยกเลิก…'); const j=await api({action:'undoTrip',tripId:id}); busy(false);
+  if(!j.ok) return toast(j.error,1); toast('ยกเลิกแล้ว'); load();
+}
+function docPhoto(){ shoot(async img=>{ busy(true,'กำลังส่งรูปเอกสาร…'); const j=await api({action:'uploadDoc',imageBase64:img},45000); busy(false); if(!j.ok) return toast(j.error,1); toast('ส่งรูปเอกสารแล้ว'); const keep=keepClose(); await load(); VIEW='close'; render(); restoreClose(keep); }); }
+const keepClose=()=>({s:$('odoS')&&$('odoS').value,e:$('odoE')&&$('odoE').value,f:$('fuel')&&$('fuel').value,n:$('note')&&$('note').value});
+function restoreClose(k){ if(!k) return; if($('odoS')&&k.s) $('odoS').value=k.s; if($('odoE')&&k.e) $('odoE').value=k.e; if($('fuel')&&k.f) $('fuel').value=k.f; if($('note')&&k.n) $('note').value=k.n; }
+async function closeDay(){
+  const k=keepClose(); const fuel=FUEL==='ไม่ได้เติม'&&!k.f?'0':k.f;
+  if(!k.e) return toast('ใส่เลขไมล์จบวัน',1);
+  if(fuel===''||fuel==null) return toast('ใส่ลิตรที่เติม (ไม่ได้เติม ใส่ 0)',1);
+  if(!confirm('ปิดวันแล้วเพิ่มเที่ยววันนี้ไม่ได้อีก ยืนยัน?')) return;
+  busy(true,'กำลังปิดวัน…');
+  const j=await api({action:'closeDay',odoEnd:k.e,odoStart:k.s||undefined,fuelL:fuel,fuelWhere:FUEL,note:k.n});
+  busy(false);
+  if(!j.ok){ toast(j.error,1); return; }
+  toast('✅ ปิดวันแล้ว'); SEL=null; try{localStorage.removeItem('dj_sel');}catch(e){}
+  const s=await api({action:'sheet',dayId:j.dayId}); await load(); if(s.ok){ SHEET=s.day; go('sheet'); }
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&D&&!SENDING&&VIEW!=='close') load(); });
+load();
+</script>
+</body>
+</html>

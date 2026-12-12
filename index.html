@@ -268,6 +268,9 @@ body.devv .btn-sm.cancel{display:none}   /* 👁️ โหมด DEV ไม่�
   <p style="margin-top:10px;font-size:14px;color:#5a6b5a">กำลังโหลดงาน...</p>
 </div>
 
+<!-- 🔁 งานประจำวัน (12 ธ.ค. 2569) — โชว์เฉพาะคนขับที่มีงานประจำ (Edge daily-job entry) -->
+<div id="dj-entry" class="hide" style="margin:12px 12px 0"></div>
+
 <!-- 🆕 หน้าจอรายการงาน -->
 <div class="jl-wrap hide" id="job-list"></div>
 
@@ -474,8 +477,21 @@ async function init(){
   }catch(e){ if(!pre){ document.getElementById('drv-name').textContent='⚠️ โหลดไม่สำเร็จ'; var _jl=document.getElementById('job-loading'); if(_jl) _jl.classList.add('hide'); } }
 }
 
+// 🔁 งานประจำวัน — ปุ่มใหญ่เปิดหน้านับเที่ยว (ลิงก์ส่วนตัว t) · ไม่มีงานประจำ/พัง = ไม่โชว์ ไม่กระทบหน้าเดิม
+async function djEntry(uid){
+  const box=document.getElementById('dj-entry'); if(!box||!uid||djEntry._uid===uid) return; djEntry._uid=uid;
+  try{
+    const r=await fetch('https://abihhdjcrbvwlkzwvjio.supabase.co/functions/v1/daily-job',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'entry',userId:uid})});
+    const j=await r.json(); if(!j||!j.ok||!j.show||!/^https:\/\//.test(j.url||'')) return;
+    const t=j.today, sub=j.unclosed?'⚠️ ยังไม่ได้ปิดวันก่อน':t?(t.status==='open'?'วันนี้ '+t.trips+' เที่ยว · '+Math.round(t.amount).toLocaleString('th-TH')+' ฿':'ปิดวันแล้ว · '+t.trips+' เที่ยว'):'กดเลือกงานแล้วนับเที่ยว';
+    box.innerHTML='<a href="'+j.url+'" style="display:flex;align-items:center;gap:12px;text-decoration:none;background:#1B4332;color:#fff;border-radius:16px;padding:16px 16px;min-height:72px">'
+      +'<span style="font-size:30px">🔁</span><span style="flex:1"><b style="display:block;font-size:19px">งานประจำวัน</b><span style="font-size:14px;opacity:.9">'+sub.replace(/[<>&]/g,'')+'</span></span><span style="font-size:26px">›</span></a>';
+    box.classList.remove('hide');
+  }catch(e){}
+}
 async function loadDriver(uid){
   U.userId=uid;
+  djEntry(uid);
   // 🆕 แคช: โชว์ออเดอร์ล่าสุดจากครั้งก่อน "ทันที" แล้วค่อยรีเฟรชเบื้องหลัง (เปิดปุ๊บเห็นเลย ไม่ต้องรอ GAS)
   let hadCache=false;
   try{
