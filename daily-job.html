@@ -181,6 +181,7 @@ function closeHTML(){
   h+='<label class="f">เลขไมล์เริ่มวัน</label>'+(d.odo_start!=null?'<div style="font-size:18px">'+money(d.odo_start)+'</div>':'<input class="i" id="odoS" inputmode="decimal" placeholder="เลขไมล์ตอนเริ่มงานเช้านี้">');
   h+='<label class="f">เลขไมล์จบวัน *</label><input class="i" id="odoE" inputmode="decimal" placeholder="เช่น '+(d.odo_start!=null?Math.round(+d.odo_start+80):'123456')+'">';
   h+='<label class="f">ลิตรที่เติมสิ้นวัน * (ไม่ได้เติม ใส่ 0)</label><input class="i" id="fuel" inputmode="decimal" placeholder="ลิตร">';
+  h+='<div class="lbl" id="fuelPrev" style="margin-top:6px"></div>';
   h+='<label class="f">เติมที่</label><div class="chips">'+['ปั๊มโรงงาน','ปั๊มนอก','ไม่ได้เติม'].map(x=>'<button type="button" class="chip'+(FUEL===x?' on':'')+'" onclick="FUEL=\''+x+'\';render()">'+x+'</button>').join('')+'</div>';
   h+='<label class="f">รูปเอกสารที่หน้างานเซ็นรับ'+(s.needDoc?' * (งานนี้ต้องมี)':' (ถ้ามี)')+'</label>'
     +'<div class="thumbs">'+docs.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="เอกสาร"></a>').join('')+'</div>'
@@ -189,6 +190,12 @@ function closeHTML(){
   h+='<button class="big" style="margin-top:14px" '+(D.readOnly?'disabled':'')+' onclick="closeDay()">ยืนยันปิดวัน</button>';
   h+='<button class="btn" onclick="go(\'jobs\')">กลับ</button></div>';
   return h;
+}
+// ⛽ ป้ายอธิบายเกณฑ์: "1.5 กม./ลิตร" หรือ "ดิน 4 เที่ยว 2 · อื่น 6 เที่ยว 1.5 กม./ลิตร"
+function fuelRule(d){
+  const by={}; for(const t of (d.trips||[])){ if(t.voided) continue; const k=+t.fuel_kmpl||1.5; by[k]=(by[k]||0)+1; }
+  const ks=Object.keys(by); if(ks.length<2) return 'เกณฑ์ '+(ks[0]||'1.5')+' กม./ลิตร'+(d.fuel_price!=null?' · ลิตรละ '+money(d.fuel_price)+' ฿':'');
+  return 'แบ่งตามเที่ยว: '+ks.map(k=>by[k]+' เที่ยว × '+k+' กม./ล.').join(' · ');
 }
 function sheetHTML(d,back){
   if(!d) return '';
@@ -201,12 +208,15 @@ function sheetHTML(d,back){
   h+='<table class="s" style="margin-top:8px"><tbody>'
     +'<tr><td>เลขไมล์</td><td class="r">'+(d.odo_start!=null?money(d.odo_start):'-')+' → '+(d.odo_end!=null?money(d.odo_end):'-')+(s.km!=null?' ('+money(s.km)+' กม.)':'')+'</td></tr>'
     +'<tr><td>น้ำมันเติมสิ้นวัน</td><td class="r">'+(d.fuel_l!=null?esc(d.fuel_l)+' ลิตร':'-')+(d.fuel_where?' · '+esc(d.fuel_where):'')+'</td></tr>'
+    +(s.benchL!=null?'<tr><td>น้ำมันตามเกณฑ์<br><span class="lbl">'+esc(fuelRule(d))+'</span></td><td class="r">'+s.benchL.toFixed(1)+' ลิตร</td></tr>':'')
+    +(s.fuelAdj!=null?'<tr><td>'+(s.fuelAdj>=0?'ได้คืนค่าน้ำมัน':'หักค่าน้ำมันเกินเกณฑ์')+'</td><td class="r" style="color:'+(s.fuelAdj>=0?'var(--ok,#1B7F4B)':'#B42318')+'">'+(s.fuelAdj>=0?'+':'−')+money(Math.abs(s.fuelAdj))+' ฿</td></tr>'
+      +'<tr class="tot"><td>รวมรับวันนี้</td><td class="r">'+money(s.total)+' ฿</td></tr>':'')
     +(d.note?'<tr><td>หมายเหตุ</td><td class="r">'+esc(d.note)+'</td></tr>':'')
     +(d.approve_note?'<tr><td>แอดมิน</td><td class="r">'+esc(d.approve_note)+'</td></tr>':'')
     +'</tbody></table>';
   if(s.slipBad) h+='<div class="ban warn" style="margin-top:10px">ใบชั่ง '+s.slipBad+' ใบระบบอ่านไม่ได้ — แอดมินจะตรวจจากรูป</div>';
   if(s.dupSlip&&s.dupSlip.length) h+='<div class="ban err" style="margin-top:10px">เลขใบชั่งซ้ำ: '+esc(s.dupSlip.join(', '))+'</div>';
-  h+='<div class="lbl" style="margin-top:8px">ค่าเที่ยวนี้ยังไม่รวมในค่าแรงจนกว่าแอดมินตรวจ</div>';
+  h+='<div class="lbl" style="margin-top:8px">ยอดนี้ยังไม่รวมในค่าแรงจนกว่าแอดมินตรวจ'+(s.benchL==null?' · ค่าน้ำมันคิดตอนปิดวัน (เลขไมล์ ÷ เกณฑ์ − ลิตรที่เติม)':'')+'</div>';
   h+='</div>';
   if(d.trips&&d.trips.length){ const keep=D.day; D.day=d; h+=tripListHTML(); D.day=keep; }
   h+='<div class="noprint">'+(back?'<button class="btn" onclick="go(\'jobs\')">กลับ</button>':'')+'<button class="btn" onclick="window.print()">🖨️ พิมพ์ / บันทึกใบสรุป</button></div>';
@@ -278,6 +288,18 @@ async function undo(id){
 function docPhoto(){ shoot(async img=>{ busy(true,'กำลังส่งรูปเอกสาร…'); const j=await api({action:'uploadDoc',imageBase64:img},45000); busy(false); if(!j.ok) return toast(j.error,1); toast('ส่งรูปเอกสารแล้ว'); const keep=keepClose(); await load(); VIEW='close'; render(); restoreClose(keep); }); }
 const keepClose=()=>({s:$('odoS')&&$('odoS').value,e:$('odoE')&&$('odoE').value,f:$('fuel')&&$('fuel').value,n:$('note')&&$('note').value});
 function restoreClose(k){ if(!k) return; if($('odoS')&&k.s) $('odoS').value=k.s; if($('odoE')&&k.e) $('odoE').value=k.e; if($('fuel')&&k.f) $('fuel').value=k.f; if($('note')&&k.n) $('note').value=k.n; }
+// ⛽ พรีวิวค่าน้ำมันก่อนปิดวัน (Edge คิดจริงตอนปิด · ราคา 25 บ./ล. ตาม DJ_FUEL_PRICE)
+function fuelPreview(){
+  const el=$('fuelPrev'), d=curDay(); if(!el||!d) return;
+  const st=d.odo_start!=null?+d.odo_start:+(($('odoS')||{}).value||NaN), en=+(($('odoE')||{}).value||NaN), f=($('fuel')||{}).value;
+  const live=(d.trips||[]).filter(t=>!t.voided), km=en-st;
+  if(!live.length||!isFinite(km)||km<0||km>1500){ el.textContent=''; return; }
+  const bench=live.reduce((s,t)=>s+(km/live.length)/(+t.fuel_kmpl||1.5),0);
+  let txt='วิ่ง '+money(km)+' กม. · ตามเกณฑ์ '+bench.toFixed(1)+' ลิตร';
+  if(f!==''&&f!=null&&isFinite(+f)){ const a=Math.round((bench-+f)*25); txt+=' · '+(a>=0?'ได้คืน ~'+money(a):'หัก ~'+money(-a))+' ฿'; }
+  el.textContent=txt;
+}
+document.addEventListener('input',e=>{ if(['odoS','odoE','fuel'].includes(e.target.id)) fuelPreview(); });
 async function closeDay(){
   const k=keepClose(); const fuel=FUEL==='ไม่ได้เติม'&&!k.f?'0':k.f;
   if(!k.e) return toast('ใส่เลขไมล์จบวัน',1);
