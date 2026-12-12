@@ -50,7 +50,8 @@ input.i,textarea.i{width:100%;font:inherit;font-size:18px;padding:12px;border:1.
 .thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 table.s{width:100%;border-collapse:collapse;font-size:15px}
 table.s td{padding:7px 4px;border-bottom:1px solid var(--line)}
-table.s td.r{text-align:right;white-space:nowrap}
+table.s td.r{text-align:right}
+table.s td:first-child{width:52%}
 table.s tr.tot td{font-weight:700;border-bottom:0;color:var(--g1)}
 .ldr{text-align:center;padding:50px 10px;color:var(--ink2)}
 .ring{width:38px;height:38px;border-radius:50%;border:4px solid var(--g4);border-top-color:var(--g1);animation:sp 1s linear infinite;margin:0 auto 10px}
@@ -208,8 +209,8 @@ function sheetHTML(d,back){
   h+='<table class="s" style="margin-top:8px"><tbody>'
     +'<tr><td>เลขไมล์</td><td class="r">'+(d.odo_start!=null?money(d.odo_start):'-')+' → '+(d.odo_end!=null?money(d.odo_end):'-')+(s.km!=null?' ('+money(s.km)+' กม.)':'')+'</td></tr>'
     +'<tr><td>น้ำมันเติมสิ้นวัน</td><td class="r">'+(d.fuel_l!=null?esc(d.fuel_l)+' ลิตร':'-')+(d.fuel_where?' · '+esc(d.fuel_where):'')+'</td></tr>'
-    +(s.benchL!=null?'<tr><td>น้ำมันตามเกณฑ์<br><span class="lbl">'+esc(fuelRule(d))+'</span></td><td class="r">'+s.benchL.toFixed(1)+' ลิตร</td></tr>':'')
-    +(s.fuelAdj!=null?'<tr><td>'+(s.fuelAdj>=0?'ได้คืนค่าน้ำมัน':'หักค่าน้ำมันเกินเกณฑ์')+'</td><td class="r" style="color:'+(s.fuelAdj>=0?'var(--ok,#1B7F4B)':'#B42318')+'">'+(s.fuelAdj>=0?'+':'−')+money(Math.abs(s.fuelAdj))+' ฿</td></tr>'
+    +(s.benchL!=null?'<tr><td style="border-bottom:0">น้ำมันตามเกณฑ์</td><td class="r" style="border-bottom:0">'+s.benchL.toFixed(1)+' ลิตร</td></tr><tr><td colspan="2" class="lbl" style="padding-top:0">'+esc(fuelRule(d))+'</td></tr>':'')
+    +(s.fuelAdj!=null?'<tr><td>'+(s.fuelAdj>=0?'ได้คืนค่าน้ำมัน':'หักน้ำมันเกินเกณฑ์')+'</td><td class="r" style="color:'+(s.fuelAdj>=0?'var(--ok,#1B7F4B)':'#B42318')+'">'+(s.fuelAdj>=0?'+':'−')+money(Math.abs(s.fuelAdj))+' ฿</td></tr>'
       +'<tr class="tot"><td>รวมรับวันนี้</td><td class="r">'+money(s.total)+' ฿</td></tr>':'')
     +(d.note?'<tr><td>หมายเหตุ</td><td class="r">'+esc(d.note)+'</td></tr>':'')
     +(d.approve_note?'<tr><td>แอดมิน</td><td class="r">'+esc(d.approve_note)+'</td></tr>':'')
