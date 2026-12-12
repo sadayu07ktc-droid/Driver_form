@@ -116,7 +116,7 @@ const tripsOf=tid=>((curDay()&&curDay().trips)||[]).filter(t=>!t.voided&&(tid==n
 
 function render(){
   const a=$('app'); let h='';
-  if(D.asBy) h+='<div class="ban '+(D.readOnly?'warn':'info')+'">🛠️ DEV '+esc(D.asBy)+' '+(D.readOnly?'ดูแทนคนขับจริง — ดูอย่างเดียว':'ทดสอบแทนคนขับทดสอบ')+'</div>';
+  if(D.asBy) h+='<div class="ban '+(D.readOnly?'warn':'info')+'">🛠️ '+(/^DEV/i.test(D.asBy)?'':'DEV ')+esc(D.asBy)+' '+(D.readOnly?'ดูแทนคนขับจริง — ดูอย่างเดียว':'ทดสอบแทนคนขับทดสอบ')+'</div>';
   if(D.preview) h+='<div class="ban warn">👀 ตัวอย่าง — '+esc(D.driver.name)+' ยังไม่ได้ผูกงานประจำ จึงยังไม่เห็นปุ่มนี้ในหน้าบันทึกงาน · ผูกได้ที่ เมนู Developer › 🔁 งานประจำวัน › ตั้งค่างาน</div>';
   if(!D.on) h+='<div class="ban warn">ระบบงานประจำปิดชั่วคราว — ดูได้อย่างเดียว</div>';
   if(D.unclosed) h+='<div class="ban err">⚠️ ยังไม่ได้ปิดวัน '+esc(thDate(D.unclosed))+' — ปิดวันนั้นก่อน แล้วค่อยเริ่มนับเที่ยววันนี้</div>';
