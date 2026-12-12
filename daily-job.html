@@ -170,7 +170,7 @@ function tripListHTML(){
   const last=live[0], canUndo=d.status==='open'&&!D.readOnly&&last&&Date.now()-Date.parse(last.created_at)<15*60000;
   let h='<div class="card"><div class="lbl" style="margin-bottom:4px">เที่ยววันนี้ ('+live.length+')</div>';
   for(const t of all){
-    h+='<div class="row"'+(t.voided?' style="opacity:.45;text-decoration:line-through"':'')+'><span><b>#'+t.seq+'</b> '+esc(t.tpl_name)+(t.note&&!t.voided?' <span class="lbl">· '+esc(t.note)+'</span>':'')+'<br>'+ocrPill(t)+(t.photo_url?' <a href="'+esc(t.photo_url)+'" target="_blank" rel="noopener" class="lbl">ดูรูป</a>':'')+'</span>'
+    h+='<div class="row"'+(t.voided?' style="opacity:.45;text-decoration:line-through"':'')+'><span><b>#'+t.seq+'</b> '+esc(t.tpl_name)+(t.note?' <span class="lbl">· '+esc(t.note)+'</span>':'')+'<br>'+(t.voided?'<span class="lbl" style="display:inline-block;text-decoration:none;color:#A32D2D">ไม่นับ — '+esc(String(t.voided_by||'').replace(/^แอดมิน\s*/,''))+'</span>':ocrPill(t))+(t.photo_url?' <a href="'+esc(t.photo_url)+'" target="_blank" rel="noopener" class="lbl">ดูรูป</a>':'')+'</span>'
       +'<span class="t">'+hhmm(t.at)+(canUndo&&last.id===t.id?'<br><button class="undo" onclick="undo('+t.id+')">ยกเลิก</button>':'')+'</span></div>';
   }
   return h+'</div>';
