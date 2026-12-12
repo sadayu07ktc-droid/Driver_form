@@ -76,7 +76,8 @@ table.s tr.tot td{font-weight:700;border-bottom:0;color:var(--g1)}
 const EDGE='https://abihhdjcrbvwlkzwvjio.supabase.co/functions/v1/daily-job';
 const qs=new URLSearchParams(location.search);
 const ID=(()=>{ const t=qs.get('t'); if(t) return {t};
-  const as=qs.get('asDriver'); if(as){ try{ const s=JSON.parse(localStorage.getItem('ssb_session_v1')||'null'); if(s&&s.uid) return {userId:s.uid,asDriver:as}; }catch(e){} }
+  const as=qs.get('asDriver'); if(as&&qs.get('uid')) return {userId:qs.get('uid'),asDriver:as};   // เปิดจากเมนู Developer (Edge ตรวจว่าเป็น DEV)
+  if(as){ try{ const s=JSON.parse(localStorage.getItem('ssb_session_v1')||'null'); if(s&&s.uid) return {userId:s.uid,asDriver:as}; }catch(e){} }
   return null; })();
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -116,6 +117,7 @@ const tripsOf=tid=>((curDay()&&curDay().trips)||[]).filter(t=>!t.voided&&(tid==n
 function render(){
   const a=$('app'); let h='';
   if(D.asBy) h+='<div class="ban '+(D.readOnly?'warn':'info')+'">🛠️ DEV '+esc(D.asBy)+' '+(D.readOnly?'ดูแทนคนขับจริง — ดูอย่างเดียว':'ทดสอบแทนคนขับทดสอบ')+'</div>';
+  if(D.preview) h+='<div class="ban warn">👀 ตัวอย่าง — '+esc(D.driver.name)+' ยังไม่ได้ผูกงานประจำ จึงยังไม่เห็นปุ่มนี้ในหน้าบันทึกงาน · ผูกได้ที่ เมนู Developer › 🔁 งานประจำวัน › ตั้งค่างาน</div>';
   if(!D.on) h+='<div class="ban warn">ระบบงานประจำปิดชั่วคราว — ดูได้อย่างเดียว</div>';
   if(D.unclosed) h+='<div class="ban err">⚠️ ยังไม่ได้ปิดวัน '+esc(thDate(D.unclosed))+' — ปิดวันนั้นก่อน แล้วค่อยเริ่มนับเที่ยววันนี้</div>';
   if(!D.templates.length){ a.innerHTML=h+'<div class="ban info">ยังไม่มีงานประจำของคุณ — ติดต่อแอดมินไร่</div>'; return; }
