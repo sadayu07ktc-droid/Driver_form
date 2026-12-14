@@ -1732,6 +1732,8 @@ async function boot(){
   // 🔧 มาจากปุ่มการ์ด LINE เคสแจ้งซ่อม (&fix=เลขเคส) → เปิดหน้าเคสนั้นเลย
   const fx=+(qp('fix')||0);
   if(fx && R.all().some(r=>r.id===fx)) R.open(fx);
+  // 📋 มาจากการ์ด LINE เตือนส่งรายเดือน FM-TR-16 (&go=monthly) → เปิดฟอร์มรายเดือนเลย (14 ธ.ค.)
+  else if(qp('go')==='monthly' && S.data && S.data.vehicle && S.data.monthly) M.open();
 }
 boot();
 </script>
