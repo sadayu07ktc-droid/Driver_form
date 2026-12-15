@@ -1973,7 +1973,15 @@ function loadStateChip(key){
     </div>
   `;
 }
-function pickLoadState(key, val, el){
+async function pickLoadState(key, val, el){
+  // 📦 15 ธ.ค. 2569 ORD-PK-261210-002: ส่งของจุดสุดท้ายแล้วคนขับกด "หนัก" → ขากลับคิดเป็นรถหนัก ค่าแรงเกิน ~800 บ.
+  //   งาน Packing ที่ระบบคาดว่ารถเปล่า (ส่งครบ ไม่มีรับของ/ถังกลับ) แล้วกด "หนัก" → ถามยืนยันก่อน
+  if(val==='หนัก' && isPkJob() && key!=='start' && pkLoadDefault(key)==='เบา' && loadStates[key]!=='หนัก'){
+    const ok=await confirmModal({icon:'🟠',title:'ขากลับรถยังมีของจริงไหม?',
+      msg:'ส่งของจุดนี้ครบแล้ว ปกติขากลับรถเปล่า (รถเบา)\nเลือก "รถหนัก" เฉพาะเมื่อขนของกลับจริง เช่น รับสินค้า/ของตีกลับ/ถังเปล่าเต็มคัน',
+      cancelText:'ไม่ใช่ รถเปล่า',okText:'ใช่ มีของกลับ'});
+    if(!ok){ val='เบา'; el=document.querySelector('#load-chips-'+key+' .chip'); }
+  }
   loadStates[key]=val;
   const box=document.getElementById('load-chips-'+key);
   if(box) box.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
