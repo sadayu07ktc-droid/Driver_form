@@ -1941,13 +1941,16 @@ function ocrMileHubBlock(key, mileLabel, hubLabel){
 // 🆕 ออกโรงงานแบบ "รถหนัก" ต้องแนบรูปใบชั่ง — หลักฐานกันทุจริต (เก็บเฉย ๆ ไม่ส่งแจ้งใคร) · 2026-10-09
 //    ฟอร์มฐานไกล (คลองหาด) ไม่บังคับ — ต้นทางไม่มีตาชั่ง
 const START_SCALE_REQUIRED = () => !isFarBase();
+// ⚖️ 15 ธ.ค. 2569 คุณน้อง "หนักเบาต่อไปดูที่ใบชั่ง ไม่งั้นคนขับทุจริตได้" — Packing / ปาล์ม / Bulk คนขับไม่ได้เลือกหนัก/เบาแล้ว
+//    ออกโรงงาน: แนบใบชั่ง = หนัก · ไม่แนบ = เบา · จุดอื่น: ระบบคิดเองตอนคิดค่าแรง (Edge wage-calc slipLoads เขียนทับ load_*)
+const slipLoadJob = () => /^(Packing|ปาล์ม|Bulk)$/.test(jobType);
 function startScaleBox(){
-  const heavy = getLoadState('start') === 'หนัก';
+  const heavy = getLoadState('start') === 'หนัก' || slipLoadJob();   // งานดูใบชั่ง = ช่องใบชั่งโชว์เสมอ (แนบ = รถหนัก)
   // ⚖️ Packing / รถที่มีพิกัดน้ำหนัก: อ่านเลขจากใบชั่งออกด้วย เพื่อเตือนน้ำหนักเกินก่อนออกรถ (ชนิด "ใบชั่งลาน" = อ่านหนัก/เบา/สุทธิ ไม่อ่านราคา)
   if(isPkJob() || vehLimit()) return `<div class="${heavy ? '' : 'hide'}" id="start-scale-wrap">${ocrPhotoBox('start-scale', noFarmWeigh() ? 'รูปใบชั่งออก SSB' : 'รูปใบชั่ง (รถหนัก)', 'scale-start', 'ใบชั่งลาน')}</div>`;
   const has = !!photos['scale-start'];
   return `<div class="field ${heavy ? '' : 'hide'}" id="start-scale-wrap">
-      <label class="lbl">${noFarmWeigh() ? 'รูปใบชั่งออก SSB' : 'รูปใบชั่ง (รถหนัก)'} ${START_SCALE_REQUIRED() ? '<span class="req">*</span>' : ''}</label>
+      <label class="lbl">${noFarmWeigh() ? 'รูปใบชั่งออก SSB' : 'รูปใบชั่ง (รถหนัก)'} ${slipLoadJob() ? '<span style="font-weight:400;color:#64748b">(ถ้ามีของออกจากโรงงาน)</span>' : START_SCALE_REQUIRED() ? '<span class="req">*</span>' : ''}</label>
       <label class="photo-box ${has ? 'has-photo' : ''}" id="box-start-scale" for="inp-start-scale">
         <input type="file" id="inp-start-scale" accept="image/*" capture="environment" onchange="onPhoto(this,'box-start-scale','lbl-start-scale','scale-start')">
         <div class="ph-icon">📷</div><div class="ph-lbl" id="lbl-start-scale">${has ? '✅ แนบรูปแล้ว' : (noFarmWeigh() ? 'ถ่ายรูปใบชั่งออก (หลังโหลด+ชั่งเสร็จ)' : 'ถ่ายรูปใบชั่งตอนออกจากโรงงาน')}</div>
@@ -1960,6 +1963,11 @@ function loadStateChip(key){
   if(isPkJob()&&key==='start'){   // Packing ออกโรงงาน = รถหนักเสมอ ไม่ให้เลือก · มีเคสพิเศษแอดมินแก้ตอนคิดค่าแรง (คุณน้อง 2026-11-04)
     loadStates[key]='หนัก';
     return `<div class="field"><label class="lbl">สภาพรถช่วงนี้</label><div style="font-size:14px;font-weight:600">🟠 รถหนัก (ออกจากโรงงาน)</div></div>`;
+  }
+  if(slipLoadJob()){   // ⚖️ ไม่ให้เลือก — ส่งค่าตั้งต้นไปเฉย ๆ (ค่าแรงไม่ใช้ค่านี้ ระบบดูใบชั่ง)
+    loadStates[key] = key==='start' ? (photos['scale-start'] ? 'หนัก' : 'เบา')
+      : ((isPkJob() && pkLoadDefault(key)) || (isBulkJob() && LOAD_DEFAULT_BULK[key]) || LOAD_DEFAULT[key] || 'เบา');
+    return `<div class="field"><label class="lbl">สภาพรถช่วงนี้</label><div style="font-size:13px;color:#475569;background:#F1F5F9;border-radius:8px;padding:8px 10px">⚖️ ระบบดูหนัก/เบาจากใบชั่งเอง${key==='start' ? ' · ออกมีของ = แนบรูปใบชั่งด้านล่าง · ไม่มีใบชั่ง = รถเบา' : ''}</div></div>`;
   }
   const cur = loadStates[key] || (isPkJob() && pkLoadDefault(key)) || (isBulkJob() && LOAD_DEFAULT_BULK[key]) || LOAD_DEFAULT[key] || 'เบา';
   loadStates[key] = cur;   // ตั้งค่า default ทันที กันคนขับลืมเลือก
@@ -1990,6 +1998,7 @@ async function pickLoadState(key, val, el){
 }
 function getLoadState(key){
   if(isPkJob()&&key==='start') return 'หนัก';
+  if(slipLoadJob()&&key==='start') return photos['scale-start'] ? 'หนัก' : 'เบา';   // ⚖️ แนบใบชั่งออก = หนัก
   return loadStates[key] || (isPkJob() && pkLoadDefault(key)) || (isBulkJob() && LOAD_DEFAULT_BULK[key]) || LOAD_DEFAULT[key] || 'เบา';
 }
 
