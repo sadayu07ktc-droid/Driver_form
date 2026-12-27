@@ -624,7 +624,21 @@ function isFarBase(){ try{ return !!(U && FAR_BASE_UIDS.indexOf(U.userId)!==-1);
 //   ขั้น: ออกจาก SSB (ชั่ง/โหลด/เอกสารเสร็จแล้ว · รถหนัก + รูปใบชั่ง) → ถึงลูกค้า (GPS) → ออกจากลูกค้า (ชั่งปลายทาง/ใบชั่ง ตามค่าตั้งลูกค้า) → กลับถึง SSB
 //   ค่าตั้งลูกค้ามากับ order._bulk (Edge driver-form) · ไม่มี = ไม่บังคับชั่ง/ใบชั่ง · ไม่ใช้ใบชั่งลูกค้าที่โรงงาน (ต่างจากงานไร่)
 const isBulkJob = () => jobType === 'Bulk';
-const bulkInfo = (o) => ((o || order || {})._bulk) || {};
+// 🛢 27 ธ.ค. 69 ชื่อย่อชนิดน้ำมันชุดเดียวกับ Order Hub / bulk.html / การ์ด LINE — plShort คัดลอกจาก D:\Order Inbox\public\line.js แก้พร้อมกัน
+function plShort(p) {
+  const s0 = String(p == null ? '' : p).trim();
+  if (/ไบโอดีเซล/.test(s0)) return 'B100';
+  if (/กลีเซอ/.test(s0)) return 'CG';
+  const mx = s0.match(/\(PO\s*mix\s*(0\d)\)/i); if (mx) return 'POMIX' + mx[1];
+  let pack = '';
+  let s = s0.replace(/\(\s*bulk\s*\)\s*[A-Z]?$/i, '')
+    .replace(/\(?\s*(?:บรรจุ)?\s*(?:ถัง|กล่อง|ปิ๊บ|ปี๊บ|ปี๊ป|ปีบ|ลัง)?\s*(\d+)\s*(?:(ลิตร)|กก\.?\s*\)?\s*[A-Z]?$)/, (m, n, l) => { pack = n + (l ? ' ลิตร' : ' กก.'); return ' \u0001 '; });
+  if (!/[A-Za-z]{2}/.test(s)) return pack ? s0 : s.trim() || s0;
+  s = s.replace(/[\u0E00-\u0E7F]+/g, ' ').replace(/RBD\.?\s*PS/i, 'PS').replace(/palm oil mix/i, 'PO mix').replace(/milk\s*fat\s*/i, 'MFR#')
+    .replace(/\s+/g, ' ').trim().replace(/^\(([^()]*)\)$/, '$1').replace(/^RPO(?![-A-Za-z])/, 'PO');
+  return s.replace('\u0001', pack).replace(/\s+/g, ' ').trim() || s0;
+}
+const bulkInfo = (o) => { const b = ((o || order || {})._bulk) || {}; return b.prod ? Object.assign({}, b, { prod: String(b.prod).split(/\s+\+\s+/).map(plShort).join(' + ') }) : b; };
 const LOAD_DEFAULT_BULK = {start:'หนัก', client:'เบา'};
 const fmtKg = n => Number(n||0).toLocaleString('en-US');
 
