@@ -624,6 +624,8 @@ function isFarBase(){ try{ return !!(U && FAR_BASE_UIDS.indexOf(U.userId)!==-1);
 //   ขั้น: ออกจาก SSB (ชั่ง/โหลด/เอกสารเสร็จแล้ว · รถหนัก + รูปใบชั่ง) → ถึงลูกค้า (GPS) → ออกจากลูกค้า (ชั่งปลายทาง/ใบชั่ง ตามค่าตั้งลูกค้า) → กลับถึง SSB
 //   ค่าตั้งลูกค้ามากับ order._bulk (Edge driver-form) · ไม่มี = ไม่บังคับชั่ง/ใบชั่ง · ไม่ใช้ใบชั่งลูกค้าที่โรงงาน (ต่างจากงานไร่)
 const isBulkJob = () => jobType === 'Bulk';
+// 🛢️ 30 ธ.ค. 69 โอนถังในโรงงาน (คำขอจากเว็บสต็อก → แผน Bulk · driver-form ส่ง _bulk.tank) — ไม่ออกจาก SSB จึงไม่มี GPS เช็คอิน กดเอง · วิ่งไม่ถึง 1 กม. เลขดุมล้อเท่าเดิมได้
+const isTankJob = () => isBulkJob() && !!(((order || {})._bulk) || {}).tank;
 // 🛢 27 ธ.ค. 69 ชื่อย่อชนิดน้ำมันชุดเดียวกับ Order Hub / bulk.html / การ์ด LINE — plShort คัดลอกจาก D:\Order Inbox\public\line.js แก้พร้อมกัน
 function plShort(p) {
   const s0 = String(p == null ? '' : p).trim();
@@ -964,6 +966,14 @@ function getSteps(){
     out.push({key:'factory',label:'🏁 กลับถึง SSB'});
     return out;
   }
+  if(isTankJob()){
+    return [
+      {key:'start',label:'🚀 เริ่มโอนถัง (โหลด+ชั่งเสร็จ)'},
+      {key:'arrive',label:'🛢️ ถึงถังปลายทาง'},
+      {key:'client',label:'✅ ลงน้ำมันเสร็จ'},
+      {key:'factory',label:'🏁 จบงาน'}
+    ];
+  }
   if(isBulkJob()){   // 🛢️ Bulk: เริ่มงาน = ออกจาก SSB (ความหมายเดียวกับ GPS ป้อมยาม)
     return [
       {key:'start',label:'🚀 ออกจาก SSB (โหลด+ชั่งเสร็จ)'},
@@ -1181,7 +1191,7 @@ function formStart(){
     ${isBulkJob() ? bulkJobCard() : ''}
     ${isPkJob() ? pkJobCard() : ''}
     ${ocrMileHubBlock('start','รูปเลขไมล์เริ่ม','รูปเลขดุมล้อเริ่ม')}
-    <button class="btn btn-green" onclick="submitStart()">${noFarmWeigh() ? '🚀 ยืนยันออกจาก SSB' : '🚀 ยืนยันออกโรงงาน'}</button>
+    <button class="btn btn-green" onclick="submitStart()">${isTankJob() ? '🚀 ยืนยันเริ่มโอนถัง' : noFarmWeigh() ? '🚀 ยืนยันออกจาก SSB' : '🚀 ยืนยันออกโรงงาน'}</button>
   `;
 }
 // 🛢️ กล่องสรุปใบงาน Bulk (สินค้า/จำนวน/บิล/ใบขนย้าย/หมายเหตุลูกค้า) — โชว์ที่สเต็ปออกจาก SSB และออกจากลูกค้า
@@ -1671,6 +1681,13 @@ function formRampDrop(){
 
 // หมุด GPS "ถึงลูกค้า" — ระบบเช็คอินอัตโนมัติ / มีปุ่มเช็คอินเองสำรอง
 function formArrive(){
+  if(isTankJob()) return `
+    <div class="net-badge">
+      <div class="net-lbl">🛢️ โอนถังในโรงงาน</div>
+      <div style="font-size:13px;color:var(--g1);font-weight:600;line-height:1.6">ถึงถังปลายทางแล้วกดปุ่มนี้<br>งานในโรงงานไม่มี GPS เช็คอินให้</div>
+    </div>
+    <button class="btn btn-green" onclick="manualCheckin()">🛢️ ถึงถังปลายทางแล้ว</button>
+  `;
   return `
     <div class="net-badge">
       <div class="net-lbl">📡 รอเช็คอินอัตโนมัติ (GPS)</div>
@@ -1685,7 +1702,7 @@ function formArrive(){
 let _checkinBusy=false;
 async function manualCheckin(){
   if(_checkinBusy) return;   // กันกดซ้ำระหว่างกำลังส่ง
-  if(!(await confirmModal({icon:'📍',title:'รถถึงลูกค้าแล้วใช่ไหม?',msg:'ปกติระบบเช็คอินให้อัตโนมัติด้วย GPS',okText:'ถึงแล้ว',cancelText:'ยังไม่ถึง'}))) return;
+  if(!(await confirmModal({icon:'📍',title:isTankJob()?'ถึงถังปลายทางแล้วใช่ไหม?':'รถถึงลูกค้าแล้วใช่ไหม?',msg:isTankJob()?(order['จุดรับ']||'โอนถังในโรงงาน'):'ปกติระบบเช็คอินให้อัตโนมัติด้วย GPS',okText:'ถึงแล้ว',cancelText:'ยังไม่ถึง'}))) return;
   _checkinBusy=true;
   try{
     const r=await postGAS({action:'driverCheckin',orderId:order['Order ID'],userId:U.userId},'📍 กำลังเช็คอิน...');
@@ -1731,7 +1748,7 @@ function formClientBulk(){
     ${slip}
     <div class="sec-divider"></div>
     ${ocrMileHubBlock('client','รูปเลขไมล์ออกจากลูกค้า','รูปเลขดุมล้อออกจากลูกค้า')}
-    <button class="btn btn-green" onclick="submitClient()">🚪 ยืนยันออกจากลูกค้า</button>
+    <button class="btn btn-green" onclick="submitClient()">${isTankJob()?'✅ ยืนยันลงน้ำมันเสร็จ':'🚪 ยืนยันออกจากลูกค้า'}</button>
   `;
 }
 
@@ -2796,7 +2813,7 @@ function checkReading(key, mile, hub){
     // ไมล์ GPS: ห้าม "น้อยกว่า" จุดก่อนหน้า (เท่ากันได้ เผื่อ GPS ค่าซ้ำ/รถจอด)
     if(!isNaN(pm) && m<pm) return `⚠️ เลขไมล์ (${m.toLocaleString()}) ต้องไม่น้อยกว่าจุดก่อนหน้า (${pm.toLocaleString()})`;
     // ดุมล้อ: ต้อง "มากกว่า" เสมอ (เป็นตัวคิดระยะทางจริง)
-    if(!isNaN(ph) && h<=ph) return `⚠️ เลขดุมล้อ (${h.toLocaleString()}) ต้องมากกว่าจุดก่อนหน้า (${ph.toLocaleString()})`;
+    if(!isNaN(ph) && (isTankJob() ? h<ph : h<=ph)) return `⚠️ เลขดุมล้อ (${h.toLocaleString()}) ${isTankJob()?'ต้องไม่น้อยกว่า':'ต้องมากกว่า'}จุดก่อนหน้า (${ph.toLocaleString()})`;
   }
   return '';
 }
